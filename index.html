@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>PHANTOM | Personal Simulation</title>
+        <style>
+            :root {
+                --bg: #10151b;
+                --panel: #19222c;
+                --panel2: #222e39;
+                --gold: #dfbd78;
+                --white: #f2f0e9;
+                --muted: #8996a2;
+                --green: #75bd91;
+                --red: #d97972;
+                --blue: #80a9d5;
+                --line: #34414c;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--white);
+                font-family: Arial, Helvetica, sans-serif;
+                letter-spacing: 0.2px;
+            }
+            button,
+            input,
+            select,
+            textarea {
+                font: inherit;
+            }
+            button {
+                cursor: pointer;
+            }
+            header {
+                padding: 20px 5%;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                border-bottom: 1px solid var(--line);
+                background: #121920;
+                position: sticky;
+                top: 0;
+                z-index: 5;
+            }
+            .logo {
+                font-size: 25px;
+                font-weight: 900;
+                letter-spacing: 5px;
+                color: var(--gold);
+            }
+            .status {
+                font-size: 10px;
+                color: var(--green);
+                letter-spacing: 2px;
+            }
+            nav {
+                display: flex;
+                gap: 5px;
+                overflow-x: auto;
+                padding: 12px 5%;
+                background: #151d25;
+                border-bottom: 1px solid var(--line);
+            }
+            nav button {
+                background: transparent;
+                border: 0;
+                color: var(--muted);
+                padding: 12px 15px;
+                white-space: nowrap;
+                font-size: 11px;
+                font-weight: bold;
+                letter-spacing: 1px;
+            }
+            nav button.active,
+            nav button:hover {
+                color: var(--gold);
+                background: var(--panel2);
+            }
+            main {
+                max-width: 1100px;
+                margin: auto;
+                padding: 25px 5% 70px;
+            }
+            .page {
+                display: none;
+            }
+            .page.active {
+                display: block;
+            }
+            .eyebrow {
+                font-size: 10px;
+                color: var(--gold);
+                letter-spacing: 3px;
+                font-weight: bold;
+            }
+            h1 {
+                font-size: 32px;
+                letter-spacing: 1px;
+                margin: 8px 0;
+            }
+            h2 {
+                font-size: 16px;
+                letter-spacing: 1.5px;
+                margin: 0 0 15px;
+            }
+            h3 {
+                font-size: 14px;
+                margin: 0 0 8px;
+            }
+            p {
+                color: var(--muted);
+                line-height: 1.5;
+            }
+            .card {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 9px;
+                padding: 18px;
+                margin-bottom: 14px;
+            }
+            .hero {
+                background: linear-gradient(120deg, #263441, #151d25 70%);
+                border: 1px solid #45515b;
+                border-radius: 12px;
+                padding: 25px;
+                margin-bottom: 18px;
+            }
+            .hero-row {
+                display: flex;
+                justify-content: space-between;
+                gap: 15px;
+                align-items: center;
+            }
+            .rank {
+                color: var(--gold);
+                font-size: 11px;
+                letter-spacing: 2px;
+                font-weight: bold;
+            }
+            .big {
+                font-size: 35px;
+                font-weight: 900;
+                letter-spacing: 2px;
+            }
+            .muted {
+                color: var(--muted);
+                font-size: 12px;
+            }
+            .gold {
+                color: var(--gold);
+            }
+            .green {
+                color: var(--green);
+            }
+            .stat-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+            .grid2 {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            .grid3 {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+            }
+            .stat {
+                background: var(--panel2);
+                padding: 14px;
+                border-radius: 7px;
+                border: 1px solid var(--line);
+            }
+            .stat strong {
+                display: block;
+                font-size: 21px;
+                margin-top: 8px;
+            }
+            .stat small {
+                font-size: 10px;
+                color: var(--muted);
+                letter-spacing: 1px;
+            }
+            .bar {
+                height: 8px;
+                background: #34414c;
+                border-radius: 20px;
+                overflow: hidden;
+                margin-top: 9px;
+            }
+            .fill {
+                height: 100%;
+                background: var(--gold);
+                width: 0%;
+                transition: width 0.3s;
+            }
+            .fill.green {
+                background: var(--green);
+            }
+            .section-head {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+                margin: 25px 0 13px;
+            }
+            .btn {
+                border: 1px solid var(--gold);
+                background: var(--gold);
+                color: #171b1e;
+                padding: 11px 14px;
+                border-radius: 5px;
+                font-size: 11px;
+                font-weight: bold;
+                letter-spacing: 1px;
+            }
+            .btn.secondary {
+                background: transparent;
+                color: var(--gold);
+            }
+            .btn.danger {
+                border-color: var(--red);
+                color: var(--red);
+                background: transparent;
+            }
+            .btn.small {
+                padding: 7px 10px;
+                font-size: 10px;
+            }
+            .row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+            }
+            .item {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 15px 0;
+                border-bottom: 1px solid var(--line);
+            }
+            .item:last-child {
+                border-bottom: 0;
+            }
+            .item p {
+                font-size: 12px;
+                margin: 5px 0;
+            }
+            .tag {
+                display: inline-block;
+                font-size: 9px;
+                letter-spacing: 1px;
+                padding: 5px 7px;
+                border: 1px solid var(--line);
+                border-radius: 3px;
+                color: var(--gold);
+                margin-top: 7px;
+            }
+            .tag.green {
+                color: var(--green);
+            }
+            .tag.blue {
+                color: var(--blue);
+            }
+            .tag.red {
+                color: var(--red);
+            }
+            input,
+            select,
+            textarea {
+                width: 100%;
+                padding: 12px;
+                background: #111920;
+                border: 1px solid var(--line);
+                border-radius: 5px;
+                color: var(--white);
+                margin: 6px 0 13px;
+            }
+            label {
+                font-size: 10px;
+                color: var(--muted);
+                letter-spacing: 1px;
+            }
+            form {
+                margin-top: 12px;
+            }
+            .form-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+            .empty {
+                text-align: center;
+                padding: 25px;
+                color: var(--muted);
+                font-size: 13px;
+            }
+            .skill-row {
+                margin: 15px 0;
+            }
+            .skill-row .row {
+                font-size: 12px;
+            }
+            .check {
+                width: 19px;
+                height: 19px;
+                accent-color: var(--gold);
+                cursor: pointer;
+                flex-shrink: 0;
+            }
+            footer {
+                text-align: center;
+                padding: 25px;
+                color: #65717c;
+                font-size: 9px;
+                letter-spacing: 2px;
+            }
+            @media (max-width: 600px) {
+                .stat-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+                .grid3 {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+                .big {
+                    font-size: 28px;
+                }
+                h1 {
+                    font-size: 26px;
+                }
+                main {
+                    padding-top: 18px;
+                }
+                header {
+                    padding: 17px 5%;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <div class="logo">PHANTOM</div>
+            <div class="status">● SYSTEM ONLINE</div>
+        </header>
+
+        <nav id="nav">
+            <button class="active" data-page="hud">HUD</button>
+            <button data-page="missions">MISSIONS</button>
+            <button data-page="opportunities">OPPORTUNITIES</button>
+            <button data-page="skills">SKILLS</button>
+            <button data-page="inventory">INVENTORY</button>
+            <button data-page="map">MAP</button>
+            <button data-page="profile">PROFILE</button>
+        </nav>
+
+        <main>
+            <!-- HUD -->
+            <section class="page active" id="hud">
+                <div class="hero">
+                    <div class="eyebrow">PLAYER PROFILE / 001</div>
+                    <div class="hero-row">
+                        <div>
+                            <div class="big" id="playerName">WOLF</div>
+                            <div class="rank" id="rankDisplay">RANK E · RECRUIT</div>
+                        </div>
+                        <div style="text-align: right">
+                            <div class="muted">OVERALL LEVEL</div>
+                            <div class="big gold" id="levelDisplay">01</div>
+                        </div>
+                    </div>
+                    <div class="section-head">
+                        <span class="muted">EXPERIENCE</span>
+                        <strong id="xpDisplay">0 / 100 XP</strong>
+                    </div>
+                    <div class="bar"><div class="fill" id="xpBar"></div></div>
+                </div>
+
+                <div class="section-head"><h2>PLAYER CONDITION</h2></div>
+                <div class="grid2">
+                    <div class="stat">
+                        <small>HEALTH / WELLBEING</small>
+                        <strong id="healthDisplay">100%</strong>
+                        <p>Personal condition</p>
+                        <button class="btn secondary small" onclick="changeHealth()">UPDATE</button>
+                    </div>
+                    <div class="stat">
+                        <small>AVAILABLE XP</small>
+                        <strong class="gold" id="totalXP">0</strong>
+                        <p>Total experience earned</p>
+                    </div>
+                </div>
+
+                <div class="section-head"><h2>CHARACTER ATTRIBUTES</h2></div>
+                <div class="stat-grid" id="attributeGrid"></div>
+
+                <div class="section-head">
+                    <h2>ACTIVE MAIN MISSIONS</h2>
+                    <button class="btn secondary small" onclick="showPage('missions')">VIEW ALL</button>
+                </div>
+                <div class="card" id="hudMissions"></div>
+
+                <div class="section-head"><h2>RECENT ACTIVITY</h2></div>
+                <div class="card" id="activity"></div>
+            </section>
+
+            <!-- MISSIONS -->
+            <section class="page" id="missions">
+                <div class="eyebrow">STORYLINE / OBJECTIVES</div>
+                <h1>MAIN MISSIONS</h1>
+                <p>Major objectives. Commitments that move your life forward.</p>
+                <div class="card">
+                    <div class="row">
+                        <h2>MISSION BOARD</h2>
+                        <span class="tag">PRIORITY</span>
+                    </div>
+                    <div id="missionList"></div>
+                </div>
+                <div class="card">
+                    <h2>CREATE MAIN MISSION</h2>
+                    <form id="missionForm">
+                        <label>MISSION TITLE</label>
+                        <input id="missionTitle" placeholder="e.g. Finish Protea Phoenix website" required />
+                        <label>MISSION DETAILS</label>
+                        <textarea id="missionDesc" placeholder="What needs to be accomplished?"></textarea>
+                        <div class="form-grid">
+                            <div>
+                                <label>CATEGORY</label>
+                                <select id="missionCategory">
+                                    <option>Career</option>
+                                    <option>Business</option>
+                                    <option>Education</option>
+                                    <option>Personal</option>
+                                    <option>Finance</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>XP REWARD</label>
+                                <select id="missionXP">
+                                    <option value="50">50 XP</option>
+                                    <option value="100" selected>100 XP</option>
+                                    <option value="200">200 XP</option>
+                                    <option value="300">300 XP</option>
+                                </select>
+                            </div>
+                        </div>
+                        <label>DESTINATION (OPTIONAL)</label>
+                        <input id="missionLocation" placeholder="Address, business or place" />
+                        <button class="btn" type="submit">+ ADD MISSION</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- SIDE MISSIONS -->
+            <section class="page" id="side">
+                <div class="eyebrow">OPTIONAL OBJECTIVES</div>
+                <h1>SIDE MISSIONS</h1>
+                <p>People, relationships, experiences and the things that make life worth living.</p>
+                <div class="card">
+                    <div id="sideList"></div>
+                    <form id="sideForm">
+                        <label>NEW SIDE MISSION</label>
+                        <input id="sideTitle" placeholder="e.g. Visit a friend" required />
+                        <input id="sideLocation" placeholder="Destination (optional)" />
+                        <button class="btn secondary">+ ADD SIDE MISSION</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- OPPORTUNITIES -->
+            <section class="page" id="opportunities">
+                <div class="eyebrow">OPEN WORLD / OPTIONAL CONTENT</div>
+                <h1>OPPORTUNITIES</h1>
+                <p>Everyday activities that develop your character. Optional, not mandatory.</p>
+                <div class="card">
+                    <div id="opportunityList"></div>
+                    <form id="opportunityForm">
+                        <label>ADD OPPORTUNITY</label>
+                        <input id="opportunityTitle" placeholder="e.g. Go for a run" required />
+                        <div class="form-grid">
+                            <div>
+                                <label>SKILL CATEGORY</label>
+                                <select id="opportunityCategory">
+                                    <option>Strength</option>
+                                    <option>Vitality</option>
+                                    <option>Intelligence</option>
+                                    <option>Discipline</option>
+                                    <option>Charisma</option>
+                                    <option>Wisdom</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>XP REWARD</label>
+                                <select id="opportunityXP">
+                                    <option value="5">5 XP</option>
+                                    <option value="10" selected>10 XP</option>
+                                    <option value="20">20 XP</option>
+                                    <option value="30">30 XP</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn secondary">+ ADD OPPORTUNITY</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- SKILLS -->
+            <section class="page" id="skills">
+                <div class="eyebrow">CHARACTER DEVELOPMENT</div>
+                <h1>SKILLS</h1>
+                <p>Abilities you develop through practice and experience.</p>
+                <div class="card">
+                    <div id="skillList"></div>
+                    <form id="skillForm">
+                        <label>NEW SKILL</label>
+                        <input id="skillTitle" placeholder="e.g. Web development" required />
+                        <label>SKILL CATEGORY</label>
+                        <select id="skillCategory">
+                            <option>Career</option>
+                            <option>Physical</option>
+                            <option>Creative</option>
+                            <option>Social</option>
+                            <option>Practical</option>
+                            <option>Knowledge</option>
+                        </select>
+                        <button class="btn secondary">+ ADD SKILL</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- INVENTORY -->
+            <section class="page" id="inventory">
+                <div class="eyebrow">PLAYER EQUIPMENT / POSSESSIONS</div>
+                <h1>INVENTORY</h1>
+                <p>Your equipment, everyday carry, assets and possessions.</p>
+                <div class="card">
+                    <div id="inventoryList"></div>
+                    <form id="inventoryForm">
+                        <label>ITEM NAME</label>
+                        <input id="itemName" placeholder="e.g. Laptop" required />
+                        <div class="form-grid">
+                            <div>
+                                <label>TYPE</label>
+                                <select id="itemCategory">
+                                    <option>Everyday Carry</option>
+                                    <option>Electronics</option>
+                                    <option>Clothing</option>
+                                    <option>Equipment</option>
+                                    <option>Vehicle</option>
+                                    <option>Property</option>
+                                    <option>Documents</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>NOTES</label>
+                                <input id="itemNotes" placeholder="Optional details" />
+                            </div>
+                        </div>
+                        <button class="btn secondary">+ ADD TO INVENTORY</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- MAP -->
+            <section class="page" id="map">
+                <div class="eyebrow">OPEN WORLD / LOCATIONS</div>
+                <h1>WORLD MAP</h1>
+                <p>Save places connected to your missions and your life.</p>
+                <div class="card">
+                    <div id="mapList"></div>
+                    <form id="mapForm">
+                        <label>LOCATION NAME</label>
+                        <input id="placeName" placeholder="e.g. Gym, client office, home" required />
+                        <label>ADDRESS OR PLACE</label>
+                        <input id="placeAddress" placeholder="Enter a real address or place" required />
+                        <button class="btn secondary">+ SAVE LOCATION</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- PROFILE -->
+            <section class="page" id="profile">
+                <div class="eyebrow">PLAYER SETTINGS</div>
+                <h1>PROFILE</h1>
+                <div class="card">
+                    <form id="profileForm">
+                        <label>PLAYER NAME</label>
+                        <input id="profileName" placeholder="WOLF" />
+                        <button class="btn">UPDATE PROFILE</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h2>PLAYER PHILOSOPHY</h2>
+                    <p>
+                        Build a better life. Stay calm. Mind your business. Keep learning. Take opportunities. Look
+                        after your people. Enjoy the open world.
+                    </p>
+                </div>
+                <div class="card">
+                    <h2>SAVE DATA</h2>
+                    <p>Your progress is saved locally in this browser.</p>
+                    <button class="btn secondary" onclick="exportSave()">EXPORT SAVE FILE</button>
+                    <br /><br />
+                    <label>IMPORT SAVE FILE</label>
+                    <input type="file" id="importFile" accept=".json" />
+                    <button class="btn secondary" onclick="importSave()">IMPORT SAVE FILE</button>
+                    <br /><br />
+                    <button class="btn danger" onclick="resetGame()">RESET ALL GAME DATA</button>
+                </div>
+            </section>
+        </main>
+        <footer>PHANTOM PERSONAL SIMULATION SYSTEM · BUILD 001</footer>
+
+        <script>
+            const defaults = {
+                name: "WOLF",
+                xp: 0,
+                health: 100,
+                attributes: [
+                    { name: "STRENGTH", short: "STR", level: 1 },
+                    { name: "VITALITY", short: "VIT", level: 1 },
+                    { name: "INTELLIGENCE", short: "INT", level: 1 },
+                    { name: "DISCIPLINE", short: "DIS", level: 1 },
+                    { name: "CHARISMA", short: "CHA", level: 1 },
+                    { name: "WISDOM", short: "WIS", level: 1 },
+                ],
+                missions: [],
+                sides: [],
+                opportunities: [],
+                skills: [
+                    { name: "Web Development", category: "Career", xp: 0 },
+                    { name: "Business Management", category: "Career", xp: 0 },
+                    { name: "Weight Training", category: "Physical", xp: 0 },
+                    { name: "Running", category: "Physical", xp: 0 },
+                ],
+                inventory: [],
+                places: [],
+                activity: [],
+            };
+
+            let game;
+            try {
+                game = JSON.parse(localStorage.getItem("phantomSave")) || structuredClone(defaults);
+            } catch (e) {
+                game = JSON.parse(JSON.stringify(defaults));
+            }
+            function save() {
+                localStorage.setItem("phantomSave", JSON.stringify(game));
+                render();
+            }
+            function esc(s) {
+                return String(s).replace(
+                    /[&<>"']/g,
+                    c =>
+                        ({
+                            "&": "&amp;",
+                            "<": "&lt;",
+                            ">": "&gt;",
+                            '"': "&quot;",
+                            "'": "&#39;",
+                        })[c],
+                );
+            }
+            function id() {
+                return Date.now() + Math.random().toString(16).slice(2);
+            }
+            function log(message) {
+                game.activity.unshift({ message, time: new Date().toLocaleDateString() });
+                game.activity = game.activity.slice(0, 12);
+            }
+            function level() {
+                return Math.floor(game.xp / 100) + 1;
+            }
+            function rank() {
+                let l = level();
+                if (l >= 50) return "SSS · LEGEND";
+                if (l >= 35) return "SS · ELITE";
+                if (l >= 25) return "S · MASTER";
+                if (l >= 18) return "A · EXPERT";
+                if (l >= 12) return "B · ADVANCED";
+                if (l >= 7) return "C · EXPERIENCED";
+                if (l >= 4) return "D · DEVELOPING";
+                return "E · RECRUIT";
+            }
+            function addXP(amount, category) {
+                game.xp += Number(amount);
+                if (category) {
+                    const a = game.attributes.find(x => x.name === category.toUpperCase());
+                    if (a) a.level = Math.floor((a.level * 50 + Number(amount)) / 50);
+                }
+            }
+            function complete(type, idValue) {
+                let list = game[type];
+                let item = list.find(x => x.id === idValue);
+                if (!item || item.done) return;
+                item.done = true;
+                addXP(item.xp || 0, item.category);
+                log("Completed: " + item.name + " · +" + (item.xp || 0) + " XP");
+                save();
+            }
+            function remove(type, idValue) {
+                game[type] = game[type].filter(x => x.id !== idValue);
+                save();
+            }
+            function mapLink(address) {
+                return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(address);
+            }
+            function showPage(page) {
+                document.querySelectorAll(".page").forEach(x => x.classList.remove("active"));
+                document.querySelectorAll("nav button").forEach(x => x.classList.remove("active"));
+                document.getElementById(page).classList.add("active");
+                const button = document.querySelector(`[data-page="${page}"]`);
+                if (button) button.classList.add("active");
+                window.scrollTo(0, 0);
+                render();
+            }
+            document.querySelectorAll("nav button").forEach(b => {
+                b.addEventListener("click", () => showPage(b.dataset.page));
+            });
+
+            function missionHTML(m, type) {
+                return `<div class="item">
+    <div style="flex:1">
+      <strong>${esc(m.name)}</strong>
+      ${m.desc ? `<p>${esc(m.desc)}</p>` : ""}
+      <span class="tag">${esc(m.category || "PERSONAL")}</span>
+      <span class="tag">${m.xp || 0} XP</span>
+      ${
+          m.location
+              ? `<p>📍 ${esc(m.location)}</p>
+      <a class="gold" target="_blank" rel="noopener" href="${mapLink(m.location)}">OPEN GPS ↗</a>`
+              : ""
+      }
+    </div>
+    <div style="text-align:right;min-width:70px">
+      ${
+          m.done
+              ? '<span class="green">COMPLETE</span>'
+              : `<button class="btn small" onclick="complete('${type}','${m.id}')">DONE</button>`
+      }
+      <br><br><button class="btn danger small" onclick="remove('${type}','${m.id}')">×</button>
+    </div>
+  </div>`;
+            }
+            function render() {
+                document.getElementById("playerName").textContent = game.name;
+                document.getElementById("levelDisplay").textContent = String(level()).padStart(2, "0");
+                document.getElementById("rankDisplay").textContent = "RANK " + rank();
+                document.getElementById("totalXP").textContent = game.xp;
+                document.getElementById("healthDisplay").textContent = game.health + "%";
+                let current = game.xp % 100;
+                document.getElementById("xpDisplay").textContent = current + " / 100 XP";
+                document.getElementById("xpBar").style.width = current + "%";
+
+                document.getElementById("attributeGrid").innerHTML = game.attributes
+                    .map(
+                        a => `
+    <div class="stat"><small>${esc(a.name)}</small>
+    <strong>LV. ${a.level}</strong><span class="muted">${a.short}</span></div>`,
+                    )
+                    .join("");
+
+                let active = game.missions.filter(x => !x.done);
+                document.getElementById("hudMissions").innerHTML = active.length
+                    ? active
+                          .slice(0, 4)
+                          .map(m => missionHTML(m, "missions"))
+                          .join("")
+                    : '<div class="empty">NO ACTIVE MAIN MISSIONS</div>';
+                document.getElementById("missionList").innerHTML = game.missions.length
+                    ? game.missions.map(m => missionHTML(m, "missions")).join("")
+                    : '<div class="empty">No main missions yet. Create your first objective.</div>';
+                document.getElementById("sideList").innerHTML = game.sides.length
+                    ? game.sides.map(m => missionHTML(m, "sides")).join("")
+                    : '<div class="empty">No side missions yet.</div>';
+                document.getElementById("opportunityList").innerHTML = game.opportunities.length
+                    ? game.opportunities.map(m => missionHTML(m, "opportunities")).join("")
+                    : '<div class="empty">No opportunities available. Add an optional activity.</div>';
+
+                document.getElementById("skillList").innerHTML = game.skills.length
+                    ? game.skills
+                          .map(
+                              s => `
+    <div class="skill-row">
+      <div class="row"><strong>${esc(s.name)}</strong><span class="gold">${s.xp} XP</span></div>
+      <div class="muted">${esc(s.category)}</div>
+      <div class="bar"><div class="fill" style="width:${s.xp % 100}%"></div></div>
+      <button class="btn secondary small" onclick="skillXP('${s.id}')">PRACTISE +10 XP</button>
+      <button class="btn danger small" onclick="remove('skills','${s.id}')">REMOVE</button>
+    </div>`,
+                          )
+                          .join("")
+                    : '<div class="empty">No skills added.</div>';
+
+                document.getElementById("inventoryList").innerHTML = game.inventory.length
+                    ? game.inventory
+                          .map(
+                              i => `
+    <div class="item"><div><strong>${esc(i.name)}</strong>
+    <p>${esc(i.category)} · ${esc(i.notes || "")}</p></div>
+    <button class="btn danger small" onclick="remove('inventory','${i.id}')">REMOVE</button></div>`,
+                          )
+                          .join("")
+                    : '<div class="empty">Your inventory is empty.</div>';
+
+                document.getElementById("mapList").innerHTML = game.places.length
+                    ? game.places
+                          .map(
+                              p => `
+    <div class="item"><div><strong>📍 ${esc(p.name)}</strong><p>${esc(p.address)}</p>
+    <a class="gold" target="_blank" rel="noopener" href="${mapLink(p.address)}">OPEN IN GOOGLE MAPS ↗</a>
+    </div><button class="btn danger small" onclick="remove('places','${p.id}')">REMOVE</button></div>`,
+                          )
+                          .join("")
+                    : '<div class="empty">No saved locations yet.</div>';
+
+                document.getElementById("activity").innerHTML = game.activity.length
+                    ? game.activity
+                          .map(
+                              a =>
+                                  `<div class="item"><span>${esc(a.message)}</span><span class="muted">${esc(a.time)}</span></div>`,
+                          )
+                          .join("")
+                    : '<div class="empty">Your story starts here.</div>';
+
+                document.getElementById("profileName").value = game.name;
+            }
+            function skillXP(skillId) {
+                let s = game.skills.find(x => x.id === skillId);
+                if (!s) return;
+                s.xp += 10;
+                addXP(10);
+                log("Practised " + s.name + " · +10 XP");
+                save();
+            }
+            document.getElementById("missionForm").onsubmit = e => {
+                e.preventDefault();
+                game.missions.push({
+                    id: id(),
+                    name: missionTitle.value,
+                    desc: missionDesc.value,
+                    category: missionCategory.value,
+                    xp: Number(missionXP.value),
+                    location: missionLocation.value,
+                    done: false,
+                });
+                log("New main mission: " + missionTitle.value);
+                e.target.reset();
+                save();
+            };
+            document.getElementById("sideForm").onsubmit = e => {
+                e.preventDefault();
+                game.sides.push({
+                    id: id(),
+                    name: sideTitle.value,
+                    location: sideLocation.value,
+                    category: "SIDE MISSION",
+                    xp: 20,
+                    done: false,
+                });
+                log("New side mission: " + sideTitle.value);
+                e.target.reset();
+                save();
+            };
+            document.getElementById("opportunityForm").onsubmit = e => {
+                e.preventDefault();
+                game.opportunities.push({
+                    id: id(),
+                    name: opportunityTitle.value,
+                    category: opportunityCategory.value,
+                    xp: Number(opportunityXP.value),
+                    done: false,
+                });
+                log("New opportunity: " + opportunityTitle.value);
+                e.target.reset();
+                save();
+            };
+            document.getElementById("skillForm").onsubmit = e => {
+                e.preventDefault();
+                game.skills.push({
+                    id: id(),
+                    name: skillTitle.value,
+                    category: skillCategory.value,
+                    xp: 0,
+                });
+                e.target.reset();
+                save();
+            };
+            document.getElementById("inventoryForm").onsubmit = e => {
+                e.preventDefault();
+                game.inventory.push({
+                    id: id(),
+                    name: itemName.value,
+                    category: itemCategory.value,
+                    notes: itemNotes.value,
+                });
+                e.target.reset();
+                save();
+            };
+            document.getElementById("mapForm").onsubmit = e => {
+                e.preventDefault();
+                game.places.push({ id: id(), name: placeName.value, address: placeAddress.value });
+                e.target.reset();
+                save();
+            };
+            document.getElementById("profileForm").onsubmit = e => {
+                e.preventDefault();
+                game.name = profileName.value.trim() || "WOLF";
+                save();
+            };
+            function changeHealth() {
+                let value = prompt("Set your personal wellbeing indicator (0–100):", game.health);
+                if (value === null) return;
+                let n = Number(value);
+                if (!Number.isFinite(n) || n < 0 || n > 100) {
+                    alert("Enter a number from 0 to 100.");
+                    return;
+                }
+                game.health = n;
+                save();
+            }
+            function exportSave() {
+                const blob = new Blob([JSON.stringify(game, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "phantom-save.json";
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+            function importSave() {
+                const file = document.getElementById("importFile").files[0];
+                if (!file) {
+                    alert("Choose a save file first.");
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const data = JSON.parse(reader.result);
+                        if (!data.attributes || !Array.isArray(data.missions)) throw new Error();
+                        game = { ...structuredClone(defaults), ...data };
+                        save();
+                        alert("Save imported.");
+                    } catch (e) {
+                        alert("That save file could not be read.");
+                    }
+                };
+                reader.readAsText(file);
+            }
+            function resetGame() {
+                if (!confirm("This will permanently erase your PHANTOM progress in this browser. Continue?")) return;
+                game = JSON.parse(JSON.stringify(defaults));
+                save();
+            }
+            render();
+        </script>
+    </body>
+</html>
